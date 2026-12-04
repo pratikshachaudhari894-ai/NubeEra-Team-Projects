@@ -1,0 +1,6 @@
+This is an automated transcription test.
+We are testing the direct audio pipeline using faster whisper and cagle.
+No private information is included in this recording.
+This is an automated transcription test.
+We are testing the direct audio pipeline using faster whisper and cagle.
+No private information is included in this recording.

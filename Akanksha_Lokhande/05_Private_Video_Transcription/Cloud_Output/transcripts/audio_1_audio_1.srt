@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:02,240
+This is an automated transcription test.
+
+2
+00:00:03,120 --> 00:00:07,200
+We are testing the direct audio pipeline using faster whisper and cagle.
+
+3
+00:00:08,080 --> 00:00:10,880
+No private information is included in this recording.
+
+4
+00:00:11,760 --> 00:00:14,000
+This is an automated transcription test.
+
+5
+00:00:14,880 --> 00:00:18,960
+We are testing the direct audio pipeline using faster whisper and cagle.
+
+6
+00:00:19,840 --> 00:00:23,360
+No private information is included in this recording.
+
