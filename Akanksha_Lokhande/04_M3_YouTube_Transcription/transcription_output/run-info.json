@@ -1,0 +1,8 @@
+{
+  "kernel": "akankshalokhande22/youtube-transcriber",
+  "dataset": "akankshalokhande22/youtube-transcription-requests",
+  "model": "small",
+  "accelerator": "cpu",
+  "url_count": 1,
+  "status": "complete"
+}
