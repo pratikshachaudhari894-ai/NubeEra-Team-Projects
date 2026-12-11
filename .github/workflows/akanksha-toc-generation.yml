@@ -15,9 +15,61 @@ permissions:
   contents: read
 
 jobs:
+  validate-project:
+
+    name: Validate TOC Project
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Akanksha_Lokhande/TOC_Generation
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-python.txt
+
+      - name: Validate Python syntax
+        run: |
+          python -m compileall -q src
+
+      - name: Verify generator imports
+        run: |
+          python -c "from src.generators.html_generator import generate_html_file; print('HTML generator OK')"
+          python -c "from src.generators.pdf_generator import generate_pdf_file; print('PDF generator OK')"
+          python -c "from src.generators.docx_generator import generate_docx_file; print('DOCX generator OK')"
+
+      - name: Test input detection
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from src.processing.input_detector import detect_input_format
+
+          for input_type in ["structured", "unstructured", "mixed"]:
+              path = Path(f"test_requirements/{input_type}.txt")
+              raw_text = path.read_text(encoding="utf-8-sig")
+              result = detect_input_format(raw_text)
+              print(f"{input_type}: {result}")
+
+          print("Input detection completed")
+          PY
+
   generate-toc:
 
     name: Generate ${{ matrix.input_type }} TOC
+
+    needs: validate-project
 
     runs-on: ubuntu-latest
 
@@ -26,7 +78,6 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-
       matrix:
         input_type:
           - structured
@@ -44,65 +95,40 @@ jobs:
 
     steps:
 
-      # 1. Download repository code
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Configure Python
+      - name: Check API availability
+        id: api
+        run: |
+          if [ -n "$LLM_API_KEY" ] && \
+             [ -n "$LLM_BASE_URL" ] && \
+             [ -n "$LLM_MODEL" ]; then
+
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Live generation enabled"
+
+          else
+
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "API configuration unavailable"
+            echo "Live generation will be skipped"
+
+          fi
 
       - name: Setup Python
+        if: steps.api.outputs.available == 'true'
         uses: actions/setup-python@v5
-
         with:
           python-version: '3.12'
 
-      # 3. Install dependencies
-
       - name: Install dependencies
-
+        if: steps.api.outputs.available == 'true'
         run: |
-          python -m pip install --upgrade pip
           pip install -r requirements-python.txt
 
-      # 4. Verify API configuration
-
-      - name: Verify API configuration
-
-        run: |
-          python -c "
-          import os
-
-          required = [
-              'LLM_API_KEY',
-              'LLM_BASE_URL',
-              'LLM_MODEL'
-          ]
-
-          missing = [
-              key for key in required
-              if not os.getenv(key)
-          ]
-
-          if missing:
-              raise RuntimeError(
-                  'Missing configuration: ' + ', '.join(missing)
-              )
-
-          print('API configuration verified successfully')
-          "
-
-      # 5. Check Python syntax
-
-      - name: Validate Python source code
-
-        run: |
-          python -m compileall -q src
-
-      # 6. Generate HTML, PDF and DOCX
-
-      - name: Generate training syllabus
-
+      - name: Generate HTML PDF and DOCX
+        if: steps.api.outputs.available == 'true'
         run: |
           python -m src.main \
             --input test_requirements/${{ matrix.input_type }}.txt \
@@ -110,35 +136,28 @@ jobs:
             --output-name ${{ matrix.input_type }}-toc \
             --pdf-engine reportlab
 
-      # 7. Verify generated files
-
       - name: Verify generated outputs
-
+        if: steps.api.outputs.available == 'true'
         run: |
-          ls -lh output/
-
           test -s output/${{ matrix.input_type }}-toc.html
-
           test -s output/${{ matrix.input_type }}-toc.pdf
-
           test -s output/${{ matrix.input_type }}-toc.docx
 
-          echo "All three output files generated successfully"
-
-      # 8. Upload generated artifacts
-
-      - name: Upload HTML, PDF and DOCX artifacts
-
+      - name: Upload generated artifacts
+        if: steps.api.outputs.available == 'true'
         uses: actions/upload-artifact@v4
-
         with:
           name: ${{ matrix.input_type }}-toc-outputs
-
           path: |
             Akanksha_Lokhande/TOC_Generation/output/${{ matrix.input_type }}-toc.html
             Akanksha_Lokhande/TOC_Generation/output/${{ matrix.input_type }}-toc.pdf
             Akanksha_Lokhande/TOC_Generation/output/${{ matrix.input_type }}-toc.docx
-
           retention-days: 30
-
           if-no-files-found: error
+
+      - name: Offline execution summary
+        if: steps.api.outputs.available == 'false'
+        run: |
+          echo "### Offline validation mode" >> "$GITHUB_STEP_SUMMARY"
+          echo "API configuration is not available." >> "$GITHUB_STEP_SUMMARY"
+          echo "Live syllabus generation was skipped." >> "$GITHUB_STEP_SUMMARY"
