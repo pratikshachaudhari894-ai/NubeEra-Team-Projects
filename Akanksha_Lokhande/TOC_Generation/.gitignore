@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+*_backup.py
+output/
+test_output/
+debug_llm_response.json
+.pytest_cache/
+.vscode/

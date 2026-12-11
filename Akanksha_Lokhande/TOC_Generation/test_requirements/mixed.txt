@@ -1,0 +1,14 @@
+
+Title: Machine Learning Fundamentals
+Duration: 3 Days
+
+We want to conduct this training for engineering students who have basic Python programming knowledge.
+
+The training should cover supervised learning, unsupervised learning, linear regression, logistic regression, decision trees and model evaluation.
+
+Each day should include six hours of training with practical implementation using scikit-learn.
+
+The training should be delivered online at beginner level.
+
+Do not include student assessments, quizzes, certification or trainer notes.
+  
