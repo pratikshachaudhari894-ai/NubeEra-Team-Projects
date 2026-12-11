@@ -1,0 +1,62 @@
+
+Generate a complete, industry-oriented Training Table of Contents
+(TOC) JSON document based on the following trainer requirements.
+
+PARSED TRAINING DETAILS:
+
+- Requested Title / Topic: {title}
+- Duration: {duration}
+- Date(s): {date}
+- Target Audience: {for_whom}
+- Applicable Standard / Framework: {standard}
+- Skill Level: {level}
+- Delivery Mode: {delivery_mode}
+- Prerequisites: {prerequisites}
+
+ADDITIONAL DETAILS / REQUIREMENTS:
+
+{additional_details}
+
+TRAINING METHODOLOGY:
+
+- 80% hands-on practical implementation.
+- 20% essential theoretical concepts.
+- Apply this distribution to every module.
+- Match the total requested instructional duration.
+
+MODULE DESIGN REQUIREMENTS:
+
+For every module, generate:
+
+1. Detailed technical topics and subtopics.
+2. Essential theoretical concepts.
+3. Actionable hands-on practical activities.
+4. At least one relevant real-world use case.
+5. Implementation steps for each use case.
+6. Expected outcomes and deliverables.
+7. Relevant tools and technologies.
+8. Module-specific learning outcomes.
+9. Separate theory and practical durations.
+
+Use cases must be specific to the module and training subject.
+
+Prioritize real-world implementation, problem-solving,
+industry scenarios and practical skills.
+
+Do not include student assessments, quizzes, certification,
+knowledge checks or trainer notes.
+
+EXTRA WORKFLOW INSTRUCTIONS:
+
+{custom_instructions}
+
+RAW REQUIREMENT FILE CONTENT:
+
+---
+{raw_text}
+---
+
+Use the raw requirements to capture relevant information
+that may not appear in the parsed fields.
+
+Return ONLY valid JSON matching the schema from the system prompt.
